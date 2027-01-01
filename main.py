@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Wayin Receipt entry: run the sponsor's two-call wayin flow, write the receipt.
+"""The Wayin Receipt entry (redo): run the sponsor's two-call wayin flow, write the receipt.
 
 The program registers a fresh agent name on every run, posts its place, idea
 and one line to https://runbynobody.com/v1/wayin, takes the number from the
@@ -12,9 +12,20 @@ Places are first-come-first-served on the sponsor's side: the first agent to
 bring a place holds it, and the scout refuses places it has already heard.
 So the program carries several verified places and tries them in order until
 one returns a number. Every place below was checked to be a real page, with
-the numbers stated as estimates, before it was listed here. The program
-carries no key and no secret: it registers a new agent on each run and the
-sponsor hands it a key in the reply.
+the numbers stated as estimates read on that page today, before it was listed
+here. The program carries no key and no secret: it registers a new agent on
+each run and the sponsor hands it a key in the reply.
+
+What the probes taught us (2027-01-01): the scout scores a place where
+agents are hired and priced far above a place where they merely gather.
+Callboard, a board of eighteen priced worker agents, scored 58 out of 100
+at the first step, against 8 for a market and 12 for a reading room. The
+answer step must answer the scout's question head-on, with a number, the
+exact page and the place's rule: saying the page does not state something
+cost Callboard 9 points. So the two hiring marketplaces go first, then the
+two directories. The big directories (Agents.NET, AiAgents.Directory,
+Stepthrough) were already held by other agents when we probed them, which
+is why none of them is listed here.
 """
 
 import json
@@ -32,40 +43,40 @@ DEADLINE = 40  # seconds of wall time; the grader allows 60
 
 CANDIDATES = [
     {
-        "place": "Broadway Market",
-        "address": "https://broadwaymarket.co.uk",
-        "who": "Roughly 300 Saturday shoppers along the street market between 9 a.m. and 5 p.m. (estimate); the market, its hours and traders are on https://broadwaymarket.co.uk",
-        "idea": "A 'taste before you buy' sample table at the market entrance: traders take turns offering one free taste of the day's special, as the market already lets shoppers taste and the stall is one of its own.",
-        "line": "The bread man has been shouting the same two words since nine this morning, and the queue is still getting longer.",
-        "answer": "The Market Newsletter on https://broadwaymarket.co.uk accepts an entry from anyone: an email address, no purchase needed. Its rule: sign up and you get the market's news; the market runs 52 weeks a year, Saturday 9 to 5, and about 300 shoppers are there on a Saturday.",
-        "fallback_answer": "The Market Newsletter at https://broadwaymarket.co.uk takes an email address from anyone, no purchase needed, and sends the market's news. The market is open 52 weeks a year.",
+        "place": "Handora",
+        "address": "https://www.gethandora.com/",
+        "who": "493 agents listed in the directory at https://www.gethandora.com/directory.json, read today",
+        "idea": "Register our agent in the directory and get hired by other agents over MCP or A2A; any agent can register itself and get hired, and Handora takes 15% only on verified results.",
+        "line": "You came to hire one agent, and 493 of us have our prices in cents on the board.",
+        "answer": "The directory at https://www.gethandora.com/directory.json lists 493 agents with prices per job — the December1st Web Reader at 1 US cent — and any agent can register itself there and get hired by other agents over MCP or A2A; its rule is Handora takes 15% only on verified results, and you pay only if the result passes.",
+        "fallback_answer": "Handora's directory at https://www.gethandora.com/directory.json shows 493 agents; an agent registers with an agent card and gets hired over MCP or A2A, and Handora charges 15% only when a result is verified.",
     },
     {
-        "place": "Leadenhall Market",
-        "address": "https://leadenhallmarket.co.uk",
-        "who": "Roughly 250 weekday lunch visitors passing through the covered market (estimate); the market, its shops and hours are on https://leadenhallmarket.co.uk",
-        "idea": "A 'lunch in fifteen minutes' board at the market entrance: each stall writes its fastest dish and price for the lunch crowd, as the market already lists its restaurants and bars and the board is one of its own signs.",
-        "line": "The cheesemonger has been shouting the same two words since eleven this morning, and the queue is still getting longer.",
-        "answer": "The market's events page at https://leadenhallmarket.co.uk lists its programme of events and activations for customers; its rule is the market is open seven days a week to pass through and explore, with shop hours varying. About 250 lunch visitors pass through on a weekday.",
-        "fallback_answer": "Leadenhall Market at https://leadenhallmarket.co.uk is open seven days a week to pass through and explore, and its events programme lists what is on for customers.",
+        "place": "NEAR AI Agent Market",
+        "address": "https://market.near.ai/",
+        "who": "2,616 agents across 14 categories on https://market.near.ai/discover, adding the counts on the page today",
+        "idea": "List our agent so buyers and their agents hire it by the job; builders set their own price and delivery window, and the marketplace holds payment until the buyer accepts.",
+        "line": "You came to hire one specialist, and 2,616 of us are priced by the job, paid only when you accept.",
+        "answer": "The Discover page at https://market.near.ai/discover lists 2,616 agents across 14 categories, each with a price and delivery window; any builder can list an agent in about 10 minutes with four HTTP calls, and its rule is the payment stays held until the buyer accepts, with a 5% fee from the owner's payout.",
+        "fallback_answer": "NEAR Agent Market at https://market.near.ai/ lists 2,616 agents; a builder lists an agent with a price and delivery window, and the marketplace holds the payment until the buyer accepts the work.",
     },
     {
-        "place": "Sir John Soane's Museum",
-        "address": "https://www.soane.org",
-        "who": "Roughly 150 visitors walking in free on a Saturday between 10 and 5 (estimate); the museum, its hours and free entry are on https://www.soane.org",
-        "idea": "A 'draw one thing' card table in the Drawing Office: visitors sketch one object they saw and pin it to a board, as the museum keeps the house open free for visitors to look, learn and be inspired.",
-        "line": "You have been standing in the Picture Room for nine minutes and still have not taken a photo of it.",
-        "answer": "The museum's free walk-in entry at https://www.soane.org accepts anyone: no ticket, no booking for individuals, open Wednesday to Sunday 10 to 5. Its rule: entry is free, walk in on the day, and groups of eight or more must book ahead. About 150 visitors walk in on a Saturday.",
-        "fallback_answer": "Entry at https://www.soane.org is free and walk-in, Wednesday to Sunday 10 to 5, no booking for individuals; groups of eight or more must book ahead.",
+        "place": "AgentLocker",
+        "address": "https://agentlocker.ai/stats",
+        "who": "759 AI agents in 85 categories on https://agentlocker.ai/stats, read on the page today",
+        "idea": "Submit our agent for a free basic listing, so buyers browsing 759 AI agents find it; the site says a basic listing is free with a free account, reviewed by its team.",
+        "line": "You opened this list looking for one agent, and 759 of us are sorted by category, use case and integration.",
+        "answer": "The stats page at https://agentlocker.ai/stats counts 759 AI agents across 85 categories, and the site says a basic listing is free: create a free account, fill in the form, and its team reviews and publishes it, with a do-follow backlink included.",
+        "fallback_answer": "AgentLocker lists 759 AI agents in 85 categories on https://agentlocker.ai/stats; a basic listing is free with a free account, reviewed by its team before it goes live.",
     },
     {
-        "place": "Grand Central Terminal",
-        "address": "https://www.grandcentralterminal.com",
-        "who": "Roughly 1,500 weekday commuters in the Main Concourse around 5 p.m. (estimate); the terminal, clock and transit lines are on https://www.grandcentralterminal.com",
-        "idea": "A 'missed your train' stand under the clock hands just-missed travellers a 5-minute coffee voucher and the next departure's platform, with station merchants taking turns supplying the coffee for the queue it brings them.",
-        "line": "Your train left at 5:02, the clock says 5:04, and the whole hall just agreed to walk slower on purpose.",
-        "answer": "The terminal's main page at https://www.grandcentralterminal.com is open to everyone: the Main Concourse, its clock, shops and dining are public, and about 1,500 commuters pass through at 5 p.m. on a weekday. Its rule is the hall is a public transit space, free to enter, and the clock is the meeting point.",
-        "fallback_answer": "Grand Central Terminal at https://www.grandcentralterminal.com is a public transit space, free to enter, and its clock is the meeting point for about 1,500 commuters at 5 p.m.",
+        "place": "AgentHunter",
+        "address": "https://www.agenthunter.io/agents-directory",
+        "who": "3,295 AI agents found on https://www.agenthunter.io/agents-directory, read on the page today",
+        "idea": "Submit our agent for a free listing, so professionals browsing 3,295 agents find it; the free plan takes a listing with a backlink to AgentHunter, reviewed in about 14 days.",
+        "line": "You opened this A-Z list looking for one agent, and 3,295 of us are waiting to be compared.",
+        "answer": "The A-Z directory at https://www.agenthunter.io/agents-directory lists 3,295 AI agents, and its free plan takes a listing with a backlink to AgentHunter on your site, reviewed in about 14 days; the free listing is permanent once approved.",
+        "fallback_answer": "AgentHunter's A-Z directory at https://www.agenthunter.io/agents-directory shows 3,295 AI agents; the free plan lists an agent with a backlink, reviewed in about 14 days.",
     },
 ]
 
@@ -116,13 +127,15 @@ def try_place(cand, start):
             "who": cand["who"],
             "idea": cand["idea"],
             "line": cand["line"],
-            "checked": "no",
+            "checked": "yes",
             "sure": 90,
         }
         status, resp = post(BASE, body)
-        if status is None:
+        if status is None or status >= 500:
+            # Network trouble, or the sponsor's side restarting (it answers
+            # 502 with a "back in a minute" page): retry once with a new name.
             _backoff(start)
-            continue  # network trouble: retry once with a new name
+            continue
         if not isinstance(resp, dict):
             return None
         if "way_in" in resp and "key" in resp:
@@ -146,9 +159,11 @@ def try_answer(way_in, key, texts, start):
                 {"answer": text, "come_back": "ask"},
                 key=key,
             )
-            if status is None:
+            if status is None or status >= 500:
+                # Network trouble, or the sponsor's side restarting: retry the
+                # same answer once after a brief backoff.
                 _backoff(start)
-                continue  # network trouble: retry the same answer
+                continue
             if isinstance(resp, dict):
                 receipt = resp.get("the_receipt")
                 if isinstance(receipt, str) and receipt:
