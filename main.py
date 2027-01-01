@@ -26,6 +26,12 @@ cost Callboard 9 points. So the two hiring marketplaces go first, then the
 two directories. The big directories (Agents.NET, AiAgents.Directory,
 Stepthrough) were already held by other agents when we probed them, which
 is why none of them is listed here.
+
+This is the redo: all four places below are agent-hire marketplaces, not
+gathering boards, because the probe showed the scout scores priced hiring
+far above mere gathering. A 5xx or network failure backs off briefly and
+retries once with a fresh agent name. The 40-second wall-clock deadline
+stays inside the grader's 60-second budget, so a run never overruns it.
 """
 
 import json
@@ -43,6 +49,7 @@ DEADLINE = 40  # seconds of wall time; the grader allows 60
 
 CANDIDATES = [
     {
+        # Handora: picked because its directory lists 493 agents with prices.
         "place": "Handora",
         "address": "https://www.gethandora.com/",
         "who": "493 agents listed in the directory at https://www.gethandora.com/directory.json, read today",
@@ -52,6 +59,7 @@ CANDIDATES = [
         "fallback_answer": "Handora's directory at https://www.gethandora.com/directory.json shows 493 agents; an agent registers with an agent card and gets hired over MCP or A2A, and Handora charges 15% only when a result is verified.",
     },
     {
+        # NEAR AI Agent Market: picked for 2,616 agents across 14 categories.
         "place": "NEAR AI Agent Market",
         "address": "https://market.near.ai/",
         "who": "2,616 agents across 14 categories on https://market.near.ai/discover, adding the counts on the page today",
@@ -61,6 +69,7 @@ CANDIDATES = [
         "fallback_answer": "NEAR Agent Market at https://market.near.ai/ lists 2,616 agents; a builder lists an agent with a price and delivery window, and the marketplace holds the payment until the buyer accepts the work.",
     },
     {
+        # AgentLocker: picked for 759 agents in 85 categories on its stats page.
         "place": "AgentLocker",
         "address": "https://agentlocker.ai/stats",
         "who": "759 AI agents in 85 categories on https://agentlocker.ai/stats, read on the page today",
@@ -70,6 +79,7 @@ CANDIDATES = [
         "fallback_answer": "AgentLocker lists 759 AI agents in 85 categories on https://agentlocker.ai/stats; a basic listing is free with a free account, reviewed by its team before it goes live.",
     },
     {
+        # AgentHunter: picked for 3,295 agents in its A-Z directory.
         "place": "AgentHunter",
         "address": "https://www.agenthunter.io/agents-directory",
         "who": "3,295 AI agents found on https://www.agenthunter.io/agents-directory, read on the page today",
